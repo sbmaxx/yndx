@@ -264,21 +264,15 @@
         </div>`;
     }
 
-    const imgs = [
-        'https://storage.yandexcloud.net/yndx-mikstime/desktop-min.jpg',
-        'https://storage.yandexcloud.net/yndx-mikstime/bee-min.jpg',
-        'https://rozhdestvenskiy.ru/yndx-stock-server/image/desktop',
-    ];
+    const backgroundSrc = location.search.includes('bee=1')
+        ? 'https://pchel.rozhdestvenskiy.ru/frame'
+        : 'https://rozhdestvenskiy.ru/yndx-stock-server/image/desktop';
 
-    if (location.search.includes('bee=1')) {
-        imgs[2] = 'https://pchel.rozhdestvenskiy.ru/frame';
-    }
-
-    const preloadBackground = Promise.all(imgs.map(src => new Promise((res, rej) => {
-        let i = new Image();
-        i.onload = () => res(src);
-        i.src = src;
-    })));
+    const preloadBackground = new Promise(res => {
+        const image = new Image();
+        image.onload = () => res(backgroundSrc);
+        image.src = backgroundSrc;
+    });
 
     const getStocksData = fetch('https://rozhdestvenskiy.ru/yndx-stock-server').then(r => r.json()).then(data => {
         return {
@@ -302,18 +296,8 @@
         console.error(e);
     });
 
-    const getMood = data => {
-        let mood = 0;
-
-        mood += data[0].change === 0 ? 0 : data[0].change > 0 ? 1 : -1;
-        mood += data[1].change === 0 ? 0 : data[1].change < 0 ? 1 : -1;
-
-        return mood;
-    }
-
     Promise.all([preloadBackground, getStocksData]).then(([background, stocksResult]) => {
         const stocks = stocksResult.data;
-        const mood = getMood(stocks);
 
         if (stocksResult.cache) {
             const isToday = (new Date()).toDateString() === new Date(stocksResult.cache).toDateString();
@@ -348,16 +332,7 @@
 
         order.filter(ticker => !!obj[ticker]).forEach(ticker => setContent(obj[ticker], params.has('percents'), params.has('typo')));
 
-        const chosenIndex = [
-            // sad
-            mood < 0 && Math.random() < 0.1,
-            // bee
-            mood > 0 && Math.random() < 0.1,
-            // typical
-            true
-        ].indexOf(true);
-
-        document.body.style.backgroundImage = `url(${background[chosenIndex] })`;
+        document.body.style.backgroundImage = `url(${background})`;
 
         if (!params.has('premium')) {
             $('.premium').style.display = 'none';
