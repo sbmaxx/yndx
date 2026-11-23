@@ -201,7 +201,7 @@
     const $ = document.querySelector.bind(document);
 
     const getColor = (change, inverse) => {
-        if (change.toFixed(2) === '0.00') {
+        if (!Number.isFinite(change) || change.toFixed(2) === '0.00') {
             return 'gray';
         }
 
@@ -222,25 +222,20 @@
         return 2;
     };
 
-    const setContent = ({ change, changePercent, price, fallback, ticker, inverse = false }, showPercents, typo) => {
-        if (price === null && fallback === null) {
+    const setContent = (quote, showPercents, typo) => {
+        const { ticker, inverse, regularMarketChange: change, regularMarketChangePercent: changePercent } = quote;
+        const displayedPrice = Number.isFinite(quote.regularMarketPrice) ? quote.regularMarketPrice : quote.marketPrice;
+        if (!Number.isFinite(displayedPrice)) {
             return;
         }
 
-        // TODO: do we still need this?
-        change = change === null ? 0 : change;
-        changePercent = changePercent === null ? 0 : changePercent;
-
-        const decimalPlacesPrice = getDecimalPlaces(price);
-        const decimalPlacesChange = getDecimalPlaces(change);
-        
-        const strPrice = (price || fallback).toFixed(decimalPlacesPrice);
-
-        // dirty hack. not showing green +0.00
-        let nChange = Number(change).toFixed(decimalPlacesChange);
-        
-        const strChange = (nChange > 0 ? '+' : '') + change.toFixed(decimalPlacesChange).replace('-', '−');
-        const strChangePercent = (nChange > 0 ? '+' : '') + changePercent.toFixed(decimalPlacesChange).replace('-', '−') + '%';
+        const strPrice = displayedPrice.toFixed(getDecimalPlaces(displayedPrice));
+        const value = showPercents ? changePercent : change;
+        let strChange = '—';
+        if (Number.isFinite(value)) {
+            const formatted = value.toFixed(getDecimalPlaces(change ?? 0));
+            strChange = (Number(formatted) > 0 ? '+' : '') + formatted.replace('-', '−') + (showPercents ? '%' : '');
+        }
 
         const before = $('.card .container').innerHTML;
         let tickerStr = ticker;
@@ -259,7 +254,7 @@
             </div>
             <div class="col">
                 <div class="ticker">${tickerStr}</div>
-                <div class="change ${getColor(change, inverse)}">${showPercents ? strChangePercent : strChange}</div>
+                <div class="change ${getColor(change, inverse)}">${strChange}</div>
             </div>
         </div>`;
     }
@@ -271,40 +266,31 @@
     const preloadBackground = new Promise(res => {
         const image = new Image();
         image.onload = () => res(backgroundSrc);
+        image.onerror = () => res(null);
         image.src = backgroundSrc;
     });
 
-    const getStocksData = fetch('https://rozhdestvenskiy.ru/yndx-stock-server').then(r => r.json()).then(data => {
-        return {
-            cache: data.cache,
-            data: data.quoteResponse.result.filter((r, i) => i > 0).map((r, i) => {
-                if (typeof r === 'string') {
-                    return r;
-                }
-
-                return {
-                    fallback: r.marketPrice,
-                    price: r.regularMarketPrice,
-                    change: r.regularMarketChange,
-                    changePercent: r.regularMarketChangePercent,
-                    ticker: r.ticker,
-                    inverse: r.inverse
-                }
-            })
-        };
-    }).catch(e => {
-        console.error(e);
+    const getStocksData = fetch('https://rozhdestvenskiy.ru/yndx-stock-server').then(response => {
+        if (!response.ok) {
+            throw new Error('Quotes HTTP ' + response.status);
+        }
+        return response.json();
     });
 
     Promise.all([preloadBackground, getStocksData]).then(([background, stocksResult]) => {
-        const stocks = stocksResult.data;
+        const stocks = new Map();
+        for (const quote of stocksResult.quoteResponse.result) {
+            if (typeof quote?.ticker === 'string') {
+                stocks.set(quote.ticker.toLowerCase(), quote);
+            }
+        }
 
         if (stocksResult.cache) {
             const isToday = (new Date()).toDateString() === new Date(stocksResult.cache).toDateString();
             const date = [new Date(stocksResult.cache).toLocaleTimeString('ru-RU', { timeStyle: 'short' })];
 
             if (!isToday) {
-                date.unshift(new Date(stocksResult.cache).toLocaleDateString('ru-RU', { timeStyle: 'short' }));
+                date.unshift(new Date(stocksResult.cache).toLocaleDateString('ru-RU'));
             }
 
             $('.cache').innerText = date.join(' ');
@@ -320,19 +306,17 @@
             } catch(e) {}
         }
 
-        const obj = stocks.reduce((acc, curr) => {
-            // in case we have an error
-            if (typeof curr === 'string') {
-                return acc;
+        for (const ticker of order) {
+            if (stocks.has(ticker)) {
+                setContent(stocks.get(ticker), params.has('percents'), params.has('typo'));
             }
-
-            acc[curr.ticker.toLowerCase()] = curr;
-            return acc;
-        }, {});
-
-        order.filter(ticker => !!obj[ticker]).forEach(ticker => setContent(obj[ticker], params.has('percents'), params.has('typo')));
-
-        document.body.style.backgroundImage = `url(${background})`;
+        }
+        if (!$('.container .price')) {
+            throw new Error('No requested quotes available');
+        }
+        if (background) {
+            document.body.style.backgroundImage = `url(${background})`;
+        }
 
         if (!params.has('premium')) {
             $('.premium').style.display = 'none';
@@ -341,8 +325,11 @@
         if (params.has('bee')) {
             document.body.classList.add('reverse');    
         }
-    }).finally(() => {
         document.body.classList.add('loaded');
+    }).catch(error => {
+        console.error(error);
+        $('.container').textContent = 'Котировки временно недоступны.';
+        document.body.classList.add('load-error');
     });
 </script>
 
