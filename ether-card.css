@@ -102,6 +102,14 @@ body:has(.ether) { display: grid; place-items: center; background: #17191c; }
     -webkit-text-stroke: .10em rgba(255, 249, 235, .68);
 }
 .ether .num-gap { display: inline-block; width: .16em; }
+.ether > .premium {
+    position: absolute;
+    top: 3.75cqw;
+    left: 3.75cqw;
+    width: 5.25cqw;
+    height: 5.25cqw;
+}
+.ether:has(> .premium) .ether-cache { left: auto; right: 3.75cqw; }
 .ether-cache {
     position: absolute;
     top: 3.75cqw;
