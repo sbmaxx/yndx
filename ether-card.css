@@ -47,8 +47,10 @@ body:has(.ether) { display: grid; place-items: center; background: #17191c; }
     filter: url(#ether-show-palette);
     --ink: #fffdf8;
     --wash: #0d161c;
-    --positive: #d4f5d6;
-    --negative: #ffded5;
+    --positive-soft: #afeacc;
+    --positive-strong: #56e3a0;
+    --negative-soft: #ffc6ad;
+    --negative-strong: #ff8279;
     --shadow: 0 .45cqw 1.25cqw rgba(4,12,16,.20);
     --rim: inset 0 .25cqw .19cqw rgba(255,255,255,.38),
            inset .12cqw 0 .27cqw rgba(255,255,255,.22),
@@ -59,8 +61,10 @@ body:has(.ether) { display: grid; place-items: center; background: #17191c; }
     inset: 0;
     --ink: #172123;
     --wash: #f7f4ed;
-    --positive: #164b2b;
-    --negative: #682a28;
+    --positive-soft: #284e3d;
+    --positive-strong: #005633;
+    --negative-soft: #77392e;
+    --negative-strong: #8c1231;
     --shadow: 0 .28cqw .85cqw rgba(4,12,16,.07);
     --rim: inset 0 .23cqw .19cqw rgba(255,255,255,.36),
            inset .12cqw 0 .25cqw rgba(255,255,255,.16),
@@ -87,8 +91,16 @@ body:has(.ether) { display: grid; place-items: center; background: #17191c; }
 .ether .delta { font-size: calc(4.16cqw / .698 * .8); font-weight: 500; }
 .ether .row > * { line-height: 1.06; }
 .ether .price, .ether .delta { text-align: right; }
-.ether .positive { color: var(--positive); }
-.ether .negative { color: var(--negative); }
+.ether .positive {
+    color: color-mix(in oklab, var(--positive-soft), var(--positive-strong) var(--change-strength));
+}
+.ether .negative {
+    color: color-mix(in oklab, var(--negative-soft), var(--negative-strong) var(--change-strength));
+}
+.ether-day .delta:is(.positive, .negative) {
+    paint-order: stroke fill;
+    -webkit-text-stroke: .10em rgba(255, 249, 235, .68);
+}
 .ether .num-gap { display: inline-block; width: .16em; }
 .ether-cache {
     position: absolute;

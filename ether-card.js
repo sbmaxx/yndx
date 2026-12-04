@@ -121,6 +121,14 @@ async function renderEtherCard(quotes, photo, cacheTime, decimalPlaces) {
         if (Number.isFinite(change) && Number(change.toFixed(precision)) !== 0) {
             const favourable = quote.inverse ? change > 0 : change < 0;
             delta.classList.add(favourable ? 'positive' : 'negative');
+            let percent = quote.regularMarketChangePercent;
+            if (!Number.isFinite(percent)) {
+                const previousClose = price - change;
+                percent = previousClose > 0 ? (change / previousClose) * 100 : 0;
+            }
+            // A 5% daily move reaches the most saturated shade in either direction.
+            const strength = Math.min(Math.abs(percent) / 5, 1);
+            delta.style.setProperty('--change-strength', (strength * 100) + '%');
         }
         const row = document.createElement('div');
         row.className = 'row';
