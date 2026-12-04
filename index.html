@@ -131,25 +131,6 @@
             left: 30px;
         }
 
-        .premium {
-            width: 42px;
-            height: 42px;
-            position: fixed;
-            top: 30px;
-            left: 30px;
-        }
-
-        .premium img {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-
-        .reverse .premium {
-            right: 30px;
-            left: auto;
-        }
-
         .red {
             color: #e68281;
             text-shadow: 1px 1px 1px #9f2927;
@@ -165,7 +146,7 @@
             text-shadow: 1px 1px 1px #797972;
         }
     </style>
-    <link rel="stylesheet" href="ether-card.css?v=5">
+    <link rel="stylesheet" href="ether-card.css?v=6">
 </head>
 
 <body>
@@ -173,9 +154,6 @@
         <div class="container"></div>
         <div class="cache"></div>
     </div>
-    <template id="premium-badge">
-        <span class="premium"><img src="premium-star.png" alt="Telegram Premium"></span>
-    </template>
     <template id="ether-template">
         <main class="ether" aria-label="Котировки YDEX и USD">
             <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -330,11 +308,6 @@
             }
         }
 
-        if (params.has('premium')) {
-            const badge = document.importNode($('#premium-badge').content.firstElementChild, true);
-            $(useEther ? '.ether' : '.card').append(badge);
-            await badge.querySelector('img').decode();
-        }
         document.body.classList.add('loaded');
     }).catch(error => {
         console.error(error);
