@@ -12,6 +12,9 @@
 body:has(.ether) { display: grid; place-items: center; background: #17191c; }
 
 .ether {
+    --frame-inset: 3.75cqw;
+    --panel-padding-x: 3.15cqw;
+    --ticker-inset: calc(var(--frame-inset) + var(--panel-padding-x));
     position: relative;
     isolation: isolate;
     container-type: inline-size;
@@ -27,8 +30,8 @@ body:has(.ether) { display: grid; place-items: center; background: #17191c; }
 .ether-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ether-unit {
     position: absolute;
-    left: 3.75cqw;
-    bottom: 3.75cqw;
+    left: var(--frame-inset);
+    bottom: var(--frame-inset);
     width: max-content;
     max-width: 92.5cqw;
 }
@@ -42,7 +45,7 @@ body:has(.ether) { display: grid; place-items: center; background: #17191c; }
 .ether-skin {
     position: relative;
     isolation: isolate;
-    padding: 1.55cqw 3.15cqw 1.7cqw;
+    padding: 1.55cqw var(--panel-padding-x) 1.7cqw;
     color: var(--ink);
     filter: url(#ether-show-palette);
     --ink: #fffdf8;
@@ -104,12 +107,33 @@ body:has(.ether) { display: grid; place-items: center; background: #17191c; }
 .ether .num-gap { display: inline-block; width: .16em; }
 .ether > .premium {
     position: absolute;
-    top: 3.75cqw;
-    left: 3.75cqw;
+    top: var(--ticker-inset);
+    left: var(--ticker-inset);
     width: 5.25cqw;
     height: 5.25cqw;
+    filter: drop-shadow(0 -.06cqw .06cqw rgba(243, 249, 255, .75))
+            drop-shadow(0 .18cqw .27cqw rgba(21, 24, 59, .42));
 }
-.ether:has(> .premium) .ether-cache { left: auto; right: 3.75cqw; }
+/* The facet edges meet at the fold in the original Premium silhouette. */
+.ether > .premium::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    mask: url("premium-star.png") center / contain no-repeat;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, .30), transparent 45%, rgba(55, 42, 127, .22)),
+        conic-gradient(from -4deg at 52% 45%,
+            #aaa0f3 0deg 33deg, #f1dcff 33deg 78deg,
+            #b896f1 78deg 113deg, #825aca 113deg 151deg,
+            #b1a3ff 151deg 187deg, #708edc 187deg 222deg,
+            #9be6fc 222deg 250deg, #5c98d5 250deg 289deg,
+            #b7eeff 289deg 320deg, #f1f8ff 320deg 360deg);
+}
+.ether:has(> .premium) .ether-cache {
+    top: var(--ticker-inset);
+    left: auto;
+    right: var(--ticker-inset);
+}
 .ether-cache {
     position: absolute;
     top: 3.75cqw;
