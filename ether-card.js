@@ -95,8 +95,8 @@ function drawEtherGlass(frame, photo) {
         for (const sample of samples) {
             const ctx = sample.getContext('2d');
             ctx.imageSmoothingQuality = 'high';
-            // At around 45% sRGB luma the pale wash gives the dark ink better
-            // contrast. Quantize before inversion so both skins agree at the edge.
+            // Switch to the stronger glass tint above roughly 45% sRGB luma.
+            // Quantize before inversion so the two skins agree at the threshold.
             const tone = 'grayscale(1) brightness(1.12) contrast(255)';
             ctx.filter = sample.closest('.ether-day') ? tone : tone + ' invert(1)';
             ctx.drawImage(thumbnail, 0, 0, 1, 1);
@@ -139,7 +139,7 @@ async function renderEtherCard(quotes, photo, cacheTime, decimalPlaces) {
     }
     if (!lines.childElementCount) throw new Error('No requested quotes available');
 
-    // Both palettes share one grid layout. Only the original table is exposed
+    // Both glass tints share one grid layout. Only the original table is exposed
     // to assistive technology and to the bot's .container .row .price check.
     const day = frame.querySelector('.ether-skin').cloneNode(true);
     day.classList.add('ether-day');

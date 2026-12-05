@@ -48,34 +48,42 @@ body:has(.ether) { display: grid; place-items: center; background: #17191c; }
     color: var(--ink);
     filter: url(#ether-show-palette);
     --ink: #fffdf8;
-    --wash: #0d161c;
+    --tint-opacity: .12;
+    --text-shadow: 0 .13cqw .38cqw rgb(8 14 20 / .46);
     --positive-soft: #afeacc;
     --positive-strong: #56e3a0;
     --negative-soft: #ffc6ad;
     --negative-strong: #ff8279;
     --shadow: 0 .45cqw 1.25cqw rgba(4,12,16,.20);
-    --rim: inset 0 .25cqw .19cqw rgba(255,255,255,.38),
-           inset .12cqw 0 .27cqw rgba(255,255,255,.22),
-           inset 0 -.16cqw .21cqw rgba(0,0,0,.24);
 }
 .ether-day {
     position: absolute;
     inset: 0;
-    --ink: #172123;
-    --wash: #f7f4ed;
-    --positive-soft: #284e3d;
-    --positive-strong: #005633;
-    --negative-soft: #77392e;
-    --negative-strong: #8c1231;
+    --tint-opacity: .44;
+    --text-shadow: 0 .18cqw .48cqw rgb(8 14 20 / .90), 0 .30cqw .95cqw rgb(8 14 20 / .46);
     --shadow: 0 .28cqw .85cqw rgba(4,12,16,.07);
-    --rim: inset 0 .23cqw .19cqw rgba(255,255,255,.36),
-           inset .12cqw 0 .25cqw rgba(255,255,255,.16),
-           inset 0 -.13cqw .17cqw rgba(0,0,0,.10);
 }
-.ether-skin::before { content: ""; z-index: -1; background: var(--wash); opacity: .30; }
-.ether-skin::after { content: ""; box-shadow: var(--rim), var(--shadow); pointer-events: none; }
+.ether-skin::before {
+    content: "";
+    z-index: -1;
+    background: linear-gradient(155deg, rgb(255 255 255 / .15), transparent 36%),
+                rgb(20 27 33 / var(--tint-opacity));
+}
+.ether-skin::after {
+    content: "";
+    pointer-events: none;
+    box-shadow: inset 0 .19cqw .18cqw rgb(255 255 255 / .53),
+                inset .1cqw 0 .20cqw rgb(255 255 255 / .20),
+                inset 0 -.13cqw .19cqw rgb(18 27 35 / .16),
+                var(--shadow);
+}
 .ether-sample { position: absolute; left: 0; top: 0; width: 2px; height: 2px; }
-.ether-lines { display: grid; grid-template-columns: repeat(3, max-content); column-gap: 2.85cqw; }
+.ether-lines {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    column-gap: 2.85cqw;
+    text-shadow: var(--text-shadow);
+}
 .ether .row {
     display: grid;
     grid-column: 1 / -1;
@@ -98,10 +106,6 @@ body:has(.ether) { display: grid; place-items: center; background: #17191c; }
 }
 .ether .negative {
     color: color-mix(in oklab, var(--negative-soft), var(--negative-strong) var(--change-strength));
-}
-.ether-day .delta:is(.positive, .negative) {
-    paint-order: stroke fill;
-    -webkit-text-stroke: .10em rgba(255, 249, 235, .68);
 }
 .ether .num-gap { display: inline-block; width: .16em; }
 .ether-cache {
